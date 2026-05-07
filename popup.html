@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YT Summarize</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup">
+    <header class="popup-header">
+      <img src="icons/icon48.png" alt="YT Summarize" class="popup-logo" />
+      <h1>YT Summarize</h1>
+    </header>
+
+    <!-- State: Not on YouTube -->
+    <div id="state-not-youtube" class="state hidden">
+      <div class="state-icon">🎬</div>
+      <p class="state-message">Navigate to a YouTube video and click here to get a deep analysis via Gemini.</p>
+    </div>
+
+    <!-- State: Ready to summarize -->
+    <div id="state-ready" class="state hidden">
+      <div class="video-preview">
+        <img id="video-thumbnail" src="" alt="Video thumbnail" class="thumbnail" />
+        <p id="video-title" class="video-title"></p>
+      </div>
+      <button id="btn-summarize" class="btn-primary">
+        <span class="btn-icon">✨</span>
+        Analyze with Gemini
+      </button>
+    </div>
+
+    <!-- State: Processing -->
+    <div id="state-processing" class="state hidden">
+      <div class="spinner"></div>
+      <p class="state-message">Opening Gemini and submitting prompt…</p>
+    </div>
+
+    <!-- State: Done -->
+    <div id="state-done" class="state hidden">
+      <div class="state-icon">✅</div>
+      <p class="state-message">Prompt submitted! Check the Gemini tab for your analysis.</p>
+    </div>
+
+    <!-- State: Error -->
+    <div id="state-error" class="state hidden">
+      <div class="state-icon">❌</div>
+      <p id="error-message" class="state-message error-text">Something went wrong.</p>
+      <button id="btn-retry" class="btn-secondary">Try again</button>
+    </div>
+
+    <!-- Settings toggle -->
+    <details class="settings-section">
+      <summary class="settings-toggle">⚙️ Prompt Settings</summary>
+      <div class="settings-body">
+        <label for="prompt-template" class="settings-label">Analysis prompt template</label>
+        <textarea id="prompt-template" class="prompt-textarea" rows="6" placeholder="Enter your custom prompt. Use {{URL}} where the video URL should be inserted."></textarea>
+        <div class="settings-actions">
+          <button id="btn-save-prompt" class="btn-secondary">Save</button>
+          <button id="btn-reset-prompt" class="btn-ghost">Reset to default</button>
+        </div>
+        <p id="save-feedback" class="save-feedback hidden">✓ Saved</p>
+      </div>
+    </details>
+
+    <footer class="popup-footer">
+      <span class="version">v1.0.0</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

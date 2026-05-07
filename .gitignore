@@ -1,0 +1,19 @@
+# Extension build artifacts
+*.crx
+*.pem
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node (if tests/tooling added later)
+node_modules/
+package-lock.json
