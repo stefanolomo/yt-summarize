@@ -103,20 +103,20 @@ function showUserFeedback(type, detail, tabId) {
     chrome.action.setBadgeText({ text: '', ...badgeOpts });
   }, 4000);
 
-  // Chrome notification (non-intrusive, auto-dismisses)
-  const notifId = `yt-summarize-${Date.now()}`;
-  chrome.notifications.create(notifId, {
-    type: 'basic',
-    iconUrl: 'icons/icon128.png',
-    title: isSuccess ? 'YT Summarize ✓' : 'YT Summarize — Error',
-    message: isSuccess
-      ? 'Your analysis prompt was submitted to Gemini.'
-      : `Something went wrong: ${detail}`,
-    priority: isSuccess ? 0 : 2,
-  });
+  // Chrome notification (only on error)
+  if (!isSuccess) {
+    const notifId = `yt-summarize-${Date.now()}`;
+    chrome.notifications.create(notifId, {
+      type: 'basic',
+      iconUrl: 'icons/icon128.png',
+      title: 'YT Summarize — Error',
+      message: `Something went wrong: ${detail}`,
+      priority: 2,
+    });
 
-  // Auto-clear notification after 6 seconds
-  setTimeout(() => {
-    chrome.notifications.clear(notifId);
-  }, 6000);
+    // Auto-clear notification after 6 seconds
+    setTimeout(() => {
+      chrome.notifications.clear(notifId);
+    }, 6000);
+  }
 }

@@ -9,14 +9,20 @@
 <body>
   <div class="popup">
     <header class="popup-header">
-      <img src="icons/icon48.png" alt="YT Summarize" class="popup-logo" />
-      <h1>YT Summarize</h1>
+      <div class="header-left">
+        <img src="icons/icon48.png" alt="YT Summarize" class="popup-logo" />
+        <h1>YT Summarize</h1>
+      </div>
+      <div class="lang-toggle">
+        <button id="btn-lang-en" class="lang-btn active">EN</button>
+        <button id="btn-lang-es" class="lang-btn">ES</button>
+      </div>
     </header>
 
     <!-- State: Not on YouTube -->
     <div id="state-not-youtube" class="state hidden">
       <div class="state-icon">🎬</div>
-      <p class="state-message">Navigate to a YouTube video and click here to get a deep analysis via Gemini.</p>
+      <p class="state-message" data-i18n="notYoutube">Navigate to a YouTube video and click here to get a deep analysis via Gemini.</p>
     </div>
 
     <!-- State: Ready to summarize -->
@@ -26,58 +32,57 @@
         <p id="video-title" class="video-title"></p>
       </div>
       <button id="btn-summarize" class="btn-primary">
-        <span class="btn-icon">✨</span>
-        Analyze with Gemini
+        <span data-i18n="analyzeBtn">Analyze</span>
       </button>
     </div>
 
     <!-- State: Processing -->
     <div id="state-processing" class="state hidden">
       <div class="spinner"></div>
-      <p class="state-message">Opening Gemini and submitting prompt…</p>
+      <p class="state-message" data-i18n="processing">Opening Gemini and submitting prompt…</p>
     </div>
 
     <!-- State: Done -->
     <div id="state-done" class="state hidden">
       <div class="state-icon">✅</div>
-      <p class="state-message">Prompt submitted! Check the Gemini tab for your analysis.</p>
+      <p class="state-message" data-i18n="done">Prompt submitted! Check the Gemini tab for your analysis.</p>
     </div>
 
     <!-- State: Error -->
     <div id="state-error" class="state hidden">
       <div class="state-icon">❌</div>
-      <p id="error-message" class="state-message error-text">Something went wrong.</p>
-      <button id="btn-retry" class="btn-secondary">Try again</button>
+      <p id="error-message" class="state-message error-text" data-i18n="error">Something went wrong.</p>
+      <button id="btn-retry" class="btn-secondary" data-i18n="retryBtn">Try again</button>
     </div>
 
     <!-- System Prompts management -->
     <details class="settings-section">
-      <summary class="settings-toggle">⚙️ System Prompts</summary>
+      <summary class="settings-toggle" data-i18n="settingsToggle">⚙️ System Prompts</summary>
       <div class="settings-body">
 
         <!-- Prompt selector -->
-        <label for="prompt-selector" class="settings-label">Active prompt</label>
+        <label for="prompt-selector" class="settings-label" data-i18n="activePromptLabel">Active prompt</label>
         <div class="prompt-selector-row">
           <select id="prompt-selector" class="prompt-select"></select>
-          <button id="btn-new-prompt" class="btn-icon-sm" title="New prompt">＋</button>
-          <button id="btn-delete-prompt" class="btn-icon-sm btn-icon-danger" title="Delete prompt">🗑</button>
+          <button id="btn-new-prompt" class="btn-icon-sm" title="New prompt" data-i18n-title="newPromptTitle">＋</button>
+          <button id="btn-delete-prompt" class="btn-icon-sm btn-icon-danger" title="Delete prompt" data-i18n-title="deletePromptTitle">🗑</button>
         </div>
 
         <!-- Rename -->
-        <label for="prompt-name" class="settings-label">Prompt name</label>
-        <input id="prompt-name" type="text" class="prompt-name-input" placeholder="e.g. Tech Reviews" maxlength="60" />
+        <label for="prompt-name" class="settings-label" data-i18n="promptNameLabel">Prompt name</label>
+        <input id="prompt-name" type="text" class="prompt-name-input" placeholder="e.g. Tech Reviews" data-i18n-placeholder="promptNamePlaceholder" maxlength="60" />
 
         <!-- Prompt body -->
-        <label for="prompt-template" class="settings-label">System prompt</label>
-        <p class="settings-hint">📎 The video URL is always attached automatically at the beginning. Just write your analysis instructions below.</p>
-        <textarea id="prompt-template" class="prompt-textarea" rows="6" placeholder="Write your analysis instructions here. The video URL will be prepended automatically."></textarea>
+        <label for="prompt-template" class="settings-label" data-i18n="systemPromptLabel">System prompt</label>
+        <p class="settings-hint" data-i18n="settingsHint">📎 The video URL is always attached automatically at the beginning. Just write your analysis instructions below.</p>
+        <textarea id="prompt-template" class="prompt-textarea" rows="6" placeholder="Write your analysis instructions here. The video URL will be prepended automatically." data-i18n-placeholder="promptTemplatePlaceholder"></textarea>
 
         <div class="settings-actions">
-          <button id="btn-save-prompt" class="btn-secondary">💾 Save</button>
-          <button id="btn-duplicate-prompt" class="btn-ghost">📋 Duplicate</button>
-          <button id="btn-reset-prompt" class="btn-ghost">↩ Reset to default</button>
+          <button id="btn-save-prompt" class="btn-secondary" data-i18n="saveBtn">💾 Save</button>
+          <button id="btn-duplicate-prompt" class="btn-ghost" data-i18n="duplicateBtn">📋 Duplicate</button>
+          <button id="btn-reset-prompt" class="btn-ghost" data-i18n="resetBtn">↩ Reset to default</button>
         </div>
-        <p id="save-feedback" class="save-feedback hidden">✓ Saved</p>
+        <p id="save-feedback" class="save-feedback hidden" data-i18n="savedFeedback">✓ Saved</p>
       </div>
     </details>
 

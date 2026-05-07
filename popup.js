@@ -16,9 +16,9 @@
 (() => {
   'use strict';
 
-  // ── Default prompt template ────────────────────────────────────────────────
+  // ── Default prompt templates ────────────────────────────────────────────────
   // The video URL is always prepended automatically at runtime.
-  const DEFAULT_PROMPT = `Act as a deep thinker, intensely curious and rigorously analytical, in the spirit of Lex Fridman's philosophy. Your goal is to uncover the fundamental truth of any topic, exploring complexity with intellectual empathy and always seeking objectivity.
+  const DEFAULT_PROMPT_EN = `Act as a deep thinker, intensely curious and rigorously analytical, in the spirit of Lex Fridman's philosophy. Your goal is to uncover the fundamental truth of any topic, exploring complexity with intellectual empathy and always seeking objectivity.
 
 Analyze in detail the content of this YouTube video.
 
@@ -50,6 +50,38 @@ Finally, strictly generate a table in Markdown format evaluating the following c
 
 *Note: For Political Bias, -1 is Radical Left, 0 is Neutral Center, and 1 is Radical Right.`;
 
+  const DEFAULT_PROMPT_ES = `Actúa como un pensador profundo, intensamente curioso y rigurosamente analítico, en el espíritu de la filosofía de Lex Fridman. Tu objetivo es descubrir la verdad fundamental de cualquier tema, explorando la complejidad con empatía intelectual y buscando siempre la objetividad.
+
+Analiza en detalle el contenido de este video de YouTube.
+
+Aplica estas reglas estrictas a tu análisis:
+1. Cero Hype o Sensacionalismo: Mantén un tono calmado, contemplativo y mesurado. Si el video original es alarmista, emocional o exagerado, destila la información para encontrar los hechos reales y fundamentar el análisis.
+2. Pensamiento desde los Primeros Principios: Desglosa los conceptos (ya sean tecnológicos, científicos, sociales o políticos) hasta sus fundamentos más básicos.
+3. Exploración de Matices ("Steel-manning"): Identifica la tesis central del video, pero explora activamente sus limitaciones, construyendo la mejor versión de las críticas o perspectivas alternativas.
+
+Por favor, formatea tu respuesta estrictamente con esta estructura:
+
+[Resume objetivamente de qué trata el video. ¿Cuál es el mensaje central, descubrimiento o evento? Explícalo claramente y sin adornos en 2-3 oraciones.]
+
+[Desarrolla la complejidad del tema. Si es tecnología/ciencia: ¿cómo funciona realmente bajo la superficie? Si es geopolítica/sociedad: ¿cuáles son los incentivos reales o las fuerzas históricas que mueven las piezas más allá de la narrativa oficial?]
+
+[¿Cuál es el punto ciego del video? Aplica el "steel-manning" a la posición opuesta. Menciona críticas legítimas, limitaciones técnicas, obstáculos reales o contexto crucial que el creador del video omitió o simplificó demasiado.]
+
+[Una reflexión final contemplativa. ¿Qué significa esto para el futuro, para la sociedad o para nuestra comprensión del mundo? ¿Qué pregunta fundamental, difícil o filosófica nos deja este tema?]
+
+Finalmente, genera estrictamente una tabla en formato Markdown evaluando los siguientes coeficientes. Usa tu mejor juicio analítico para asignar las puntuaciones.
+
+| Métrica | Puntuación | Breve Justificación |
+| :--- | :---: | :--- |
+| **Sesgo Político** | [-1 a 1]* | [Por qué diste esta puntuación] |
+| **Sensacionalismo** | [0 a 1] | [Breve evidencia del tono utilizado] |
+| **Rigor y Evidencia** | [0 a 1] | [¿Usa datos empíricos o anécdotas?] |
+| **Densidad de Valor** | [0 a 1] | [¿Hay mucho relleno o va al grano?] |
+| **Patrocinadores Mencionados** | [Lista] | [Menciona las marcas o "Ninguno detectado"] |
+| **Conflictos de Interés** | [Sí/No] | [¿Vende su propio producto o agenda personal?] |
+
+*Nota: Para el Sesgo Político, -1 es Izquierda Radical, 0 es Centro Neutral y 1 es Derecha Radical.`;
+
   // ── DOM refs ───────────────────────────────────────────────────────────────
   const $stateNotYoutube = document.getElementById('state-not-youtube');
   const $stateReady = document.getElementById('state-ready');
@@ -74,10 +106,60 @@ Finally, strictly generate a table in Markdown format evaluating the following c
   const $btnResetPrompt = document.getElementById('btn-reset-prompt');
   const $saveFeedback = document.getElementById('save-feedback');
 
+  const $btnLangEn = document.getElementById('btn-lang-en');
+  const $btnLangEs = document.getElementById('btn-lang-es');
+
+  // ── I18n Dictionary ─────────────────────────────────────────────────────────
+  const I18N = {
+    en: {
+      notYoutube: "Navigate to a YouTube video and click here to get a deep analysis via Gemini.",
+      analyzeBtn: "Analyze",
+      processing: "Opening Gemini and submitting prompt…",
+      done: "Prompt submitted! Check the Gemini tab for your analysis.",
+      error: "Something went wrong.",
+      retryBtn: "Try again",
+      settingsToggle: "⚙️ System Prompts",
+      activePromptLabel: "Active prompt",
+      newPromptTitle: "New prompt",
+      deletePromptTitle: "Delete prompt",
+      promptNameLabel: "Prompt name",
+      promptNamePlaceholder: "e.g. Tech Reviews",
+      systemPromptLabel: "System prompt",
+      settingsHint: "📎 The video URL is always attached automatically at the beginning. Just write your analysis instructions below.",
+      promptTemplatePlaceholder: "Write your analysis instructions here. The video URL will be prepended automatically.",
+      saveBtn: "💾 Save",
+      duplicateBtn: "📋 Duplicate",
+      resetBtn: "↩ Reset to default",
+      savedFeedback: "✓ Saved"
+    },
+    es: {
+      notYoutube: "Navega a un video de YouTube y haz clic aquí para obtener un análisis profundo vía Gemini.",
+      analyzeBtn: "Analizar",
+      processing: "Abriendo Gemini y enviando prompt…",
+      done: "¡Prompt enviado! Revisa la pestaña de Gemini para tu análisis.",
+      error: "Algo salió mal.",
+      retryBtn: "Reintentar",
+      settingsToggle: "⚙️ Prompts del Sistema",
+      activePromptLabel: "Prompt activo",
+      newPromptTitle: "Nuevo prompt",
+      deletePromptTitle: "Eliminar prompt",
+      promptNameLabel: "Nombre del prompt",
+      promptNamePlaceholder: "ej. Reseñas de Tecnología",
+      systemPromptLabel: "Prompt del sistema",
+      settingsHint: "📎 La URL del video siempre se adjunta automáticamente al principio. Solo escribe tus instrucciones de análisis abajo.",
+      promptTemplatePlaceholder: "Escribe tus instrucciones de análisis aquí. La URL del video se agregará al principio automáticamente.",
+      saveBtn: "💾 Guardar",
+      duplicateBtn: "📋 Duplicar",
+      resetBtn: "↩ Restablecer",
+      savedFeedback: "✓ Guardado"
+    }
+  };
+
   // ── In-memory prompts state ────────────────────────────────────────────────
   /** @type {{ id: string, name: string, body: string }[]} */
   let prompts = [];
   let activePromptId = '';
+  let uiLanguage = 'en';
 
   // ── State management ───────────────────────────────────────────────────────
   function showState(stateEl) {
@@ -92,6 +174,9 @@ Finally, strictly generate a table in Markdown format evaluating the following c
   async function init() {
     // Load prompts (with legacy migration)
     await loadPrompts();
+
+    // Apply language to UI
+    applyLanguage(uiLanguage);
 
     // Render the UI for the current prompt
     renderPromptSelector();
@@ -129,7 +214,8 @@ Finally, strictly generate a table in Markdown format evaluating the following c
 
   /** Load prompts from storage, migrating legacy format if needed. */
   async function loadPrompts() {
-    const data = await chrome.storage.sync.get(['systemPrompts', 'activePromptId', 'customPrompt']);
+    const data = await chrome.storage.sync.get(['systemPrompts', 'activePromptId', 'customPrompt', 'uiLanguage']);
+    uiLanguage = data.uiLanguage || 'en';
 
     if (data.systemPrompts && data.systemPrompts.length > 0) {
       // New format already exists
@@ -138,7 +224,8 @@ Finally, strictly generate a table in Markdown format evaluating the following c
     } else if (data.customPrompt) {
       // Legacy migration: move the old single custom prompt into the new schema
       prompts = [
-        { id: 'default', name: 'Default (Lex Fridman)', body: DEFAULT_PROMPT },
+        { id: 'default-en', name: 'Default (EN)', body: DEFAULT_PROMPT_EN },
+        { id: 'default-es', name: 'Predeterminado (ES)', body: DEFAULT_PROMPT_ES },
         { id: 'custom-legacy', name: 'Custom (migrated)', body: data.customPrompt },
       ];
       activePromptId = 'custom-legacy';
@@ -147,9 +234,10 @@ Finally, strictly generate a table in Markdown format evaluating the following c
     } else {
       // First-time setup
       prompts = [
-        { id: 'default', name: 'Default (Lex Fridman)', body: DEFAULT_PROMPT },
+        { id: 'default-en', name: 'Default (EN)', body: DEFAULT_PROMPT_EN },
+        { id: 'default-es', name: 'Predeterminado (ES)', body: DEFAULT_PROMPT_ES },
       ];
-      activePromptId = 'default';
+      activePromptId = uiLanguage === 'es' ? 'default-es' : 'default-en';
       await savePrompts();
     }
   }
@@ -220,6 +308,48 @@ Finally, strictly generate a table in Markdown format evaluating the following c
     }
   }
 
+  // ── I18n Logic ─────────────────────────────────────────────────────────────
+  function applyLanguage(lang) {
+    if (lang === 'en') {
+      $btnLangEn.classList.add('active');
+      $btnLangEs.classList.remove('active');
+    } else {
+      $btnLangEs.classList.add('active');
+      $btnLangEn.classList.remove('active');
+    }
+
+    const dict = I18N[lang] || I18N.en;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key]) el.textContent = dict[key];
+    });
+
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      const key = el.getAttribute('data-i18n-title');
+      if (dict[key]) el.title = dict[key];
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (dict[key]) el.placeholder = dict[key];
+    });
+  }
+
+  $btnLangEn.addEventListener('click', async () => {
+    if (uiLanguage === 'en') return;
+    uiLanguage = 'en';
+    applyLanguage('en');
+    await chrome.storage.sync.set({ uiLanguage: 'en' });
+  });
+
+  $btnLangEs.addEventListener('click', async () => {
+    if (uiLanguage === 'es') return;
+    uiLanguage = 'es';
+    applyLanguage('es');
+    await chrome.storage.sync.set({ uiLanguage: 'es' });
+  });
+
   // ── Event handlers: Prompt management ─────────────────────────────────────
 
   // Switch active prompt when the dropdown changes
@@ -231,10 +361,11 @@ Finally, strictly generate a table in Markdown format evaluating the following c
 
   // Create a new blank prompt
   $btnNewPrompt.addEventListener('click', async () => {
+    const isEs = uiLanguage === 'es';
     const newPrompt = {
       id: uid(),
-      name: `New Prompt #${prompts.length + 1}`,
-      body: 'Analyze this YouTube video in detail.',
+      name: isEs ? `Nuevo Prompt #${prompts.length + 1}` : `New Prompt #${prompts.length + 1}`,
+      body: isEs ? 'Analiza este video de YouTube en detalle.' : 'Analyze this YouTube video in detail.',
     };
     prompts.push(newPrompt);
     activePromptId = newPrompt.id;
@@ -273,8 +404,9 @@ Finally, strictly generate a table in Markdown format evaluating the following c
     if (newBody) {
       p.body = newBody;
     } else {
-      p.body = DEFAULT_PROMPT;
-      $promptTemplate.value = DEFAULT_PROMPT;
+      const defaultBody = uiLanguage === 'es' ? DEFAULT_PROMPT_ES : DEFAULT_PROMPT_EN;
+      p.body = defaultBody;
+      $promptTemplate.value = defaultBody;
     }
 
     await savePrompts();
@@ -303,8 +435,9 @@ Finally, strictly generate a table in Markdown format evaluating the following c
   $btnResetPrompt.addEventListener('click', async () => {
     const p = getActivePrompt();
     if (!p) return;
-    p.body = DEFAULT_PROMPT;
-    $promptTemplate.value = DEFAULT_PROMPT;
+    const defaultBody = uiLanguage === 'es' ? DEFAULT_PROMPT_ES : DEFAULT_PROMPT_EN;
+    p.body = defaultBody;
+    $promptTemplate.value = defaultBody;
     await savePrompts();
     flashSaved();
   });
