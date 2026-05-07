@@ -50,15 +50,32 @@
       <button id="btn-retry" class="btn-secondary">Try again</button>
     </div>
 
-    <!-- Settings toggle -->
+    <!-- System Prompts management -->
     <details class="settings-section">
-      <summary class="settings-toggle">⚙️ Prompt Settings</summary>
+      <summary class="settings-toggle">⚙️ System Prompts</summary>
       <div class="settings-body">
-        <label for="prompt-template" class="settings-label">Analysis prompt template</label>
-        <textarea id="prompt-template" class="prompt-textarea" rows="6" placeholder="Enter your custom prompt. Use {{URL}} where the video URL should be inserted."></textarea>
+
+        <!-- Prompt selector -->
+        <label for="prompt-selector" class="settings-label">Active prompt</label>
+        <div class="prompt-selector-row">
+          <select id="prompt-selector" class="prompt-select"></select>
+          <button id="btn-new-prompt" class="btn-icon-sm" title="New prompt">＋</button>
+          <button id="btn-delete-prompt" class="btn-icon-sm btn-icon-danger" title="Delete prompt">🗑</button>
+        </div>
+
+        <!-- Rename -->
+        <label for="prompt-name" class="settings-label">Prompt name</label>
+        <input id="prompt-name" type="text" class="prompt-name-input" placeholder="e.g. Tech Reviews" maxlength="60" />
+
+        <!-- Prompt body -->
+        <label for="prompt-template" class="settings-label">System prompt</label>
+        <p class="settings-hint">📎 The video URL is always attached automatically at the beginning. Just write your analysis instructions below.</p>
+        <textarea id="prompt-template" class="prompt-textarea" rows="6" placeholder="Write your analysis instructions here. The video URL will be prepended automatically."></textarea>
+
         <div class="settings-actions">
-          <button id="btn-save-prompt" class="btn-secondary">Save</button>
-          <button id="btn-reset-prompt" class="btn-ghost">Reset to default</button>
+          <button id="btn-save-prompt" class="btn-secondary">💾 Save</button>
+          <button id="btn-duplicate-prompt" class="btn-ghost">📋 Duplicate</button>
+          <button id="btn-reset-prompt" class="btn-ghost">↩ Reset to default</button>
         </div>
         <p id="save-feedback" class="save-feedback hidden">✓ Saved</p>
       </div>

@@ -1,40 +1,30 @@
 /**
  * background.js — Service Worker (Manifest V3)
  *
- * Handles content script injection when the popup triggers a summarization.
- * The popup stores the prompt in chrome.storage.session, creates a Gemini tab,
- * and sends a WATCH_AND_INJECT message. This service worker then watches for
- * the tab to finish loading and injects content.js.
+ * Orchestrates the summarization flow:
+ *   1. Popup sends DO_SUMMARIZE with the prompt + URL
+ *   2. This worker stores data in session storage, creates the Gemini tab,
+ *      waits for it to load, and injects content.js
+ *   3. Content script reads from session storage and does its thing
+ *   4. Content script reports STATUS_REPORT back here for user feedback
  *
- * Also receives STATUS_REPORT messages from the content script to show
- * user-visible feedback (badge + Chrome notification) on success or failure.
- *
- * Note: With a popup defined in the manifest, chrome.action.onClicked does NOT
- * fire. The popup.js handles the user interaction directly.
+ * IMPORTANT: chrome.storage.session.setAccessLevel() must be called at the
+ * top level so content scripts can read session storage.
  */
+
+// ── Allow content scripts to access session storage ─────────────────────────
+// By default, session storage is only available to trusted contexts (this
+// service worker and the popup). Content scripts need explicit access.
+chrome.storage.session.setAccessLevel({
+  accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS',
+});
 
 // ── Message handler ─────────────────────────────────────────────────────────
 chrome.runtime.onMessage.addListener((message, sender, _sendResponse) => {
 
-  // ── Popup requests tab watching + injection ─────────────────────────────
-  if (message.type === 'WATCH_AND_INJECT' && message.tabId) {
-    const targetTabId = message.tabId;
-
-    chrome.tabs.onUpdated.addListener(function listener(tabId, changeInfo) {
-      if (tabId === targetTabId && changeInfo.status === 'complete') {
-        chrome.tabs.onUpdated.removeListener(listener);
-
-        chrome.scripting.executeScript({
-          target: { tabId: targetTabId },
-          files: ['content.js'],
-        }).then(() => {
-          console.log('[YT-Summarize] Content script injected into tab', targetTabId);
-        }).catch((err) => {
-          console.error('[YT-Summarize] Failed to inject content script:', err);
-          showUserFeedback('error', 'Failed to inject into Gemini page.');
-        });
-      }
-    });
+  // ── Popup requests a full summarization flow ────────────────────────────
+  if (message.type === 'DO_SUMMARIZE') {
+    handleSummarize(message.prompt, message.videoUrl);
   }
 
   // ── Content script reports success or failure ───────────────────────────
@@ -47,6 +37,46 @@ chrome.runtime.onMessage.addListener((message, sender, _sendResponse) => {
     }
   }
 });
+
+// ── Summarize orchestration ─────────────────────────────────────────────────
+
+/**
+ * Full flow: store data → open Gemini tab → wait for load → inject content.js
+ */
+async function handleSummarize(prompt, videoUrl) {
+  try {
+    // Store the prompt for the content script to pick up
+    await chrome.storage.session.set({
+      pendingVideoUrl: videoUrl,
+      pendingPrompt: prompt,
+    });
+
+    console.log('[YT-Summarize] Prompt stored. Opening Gemini…');
+
+    // Open Gemini in a new tab
+    const geminiTab = await chrome.tabs.create({ url: 'https://gemini.google.com/app' });
+
+    // Wait for the tab to finish loading, then inject
+    chrome.tabs.onUpdated.addListener(function listener(tabId, changeInfo) {
+      if (tabId === geminiTab.id && changeInfo.status === 'complete') {
+        chrome.tabs.onUpdated.removeListener(listener);
+
+        chrome.scripting.executeScript({
+          target: { tabId: geminiTab.id },
+          files: ['content.js'],
+        }).then(() => {
+          console.log('[YT-Summarize] Content script injected into tab', geminiTab.id);
+        }).catch((err) => {
+          console.error('[YT-Summarize] Failed to inject content script:', err);
+          showUserFeedback('error', 'Failed to inject into Gemini page.');
+        });
+      }
+    });
+  } catch (err) {
+    console.error('[YT-Summarize] handleSummarize error:', err);
+    showUserFeedback('error', err.message);
+  }
+}
 
 // ── User feedback ───────────────────────────────────────────────────────────
 
