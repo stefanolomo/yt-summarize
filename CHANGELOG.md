@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-05-07
+
+### Added
+- **Multi-language Support (i18n)**: Added a language toggle (EN/ES) to dynamically update the extension's UI text and set the default system prompt according to the selected language.
+- **Prompt Presets**: Added the ability to manage multiple saved system prompts (presets) in the extension popup and easily switch between them.
+
+### Changed
+- **UI Simplification**: Removed icons from the main action button and renamed labels for improved clarity.
+
 ## [1.0.0] - 2026-05-07
 
 ### Added
